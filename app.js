@@ -22,8 +22,9 @@ function catalogPhotoSource(dish) {
 
 const gallery = document.querySelector('.hero-photo');
 const slideTrack = gallery.querySelector('.hero-slides');
-const originalSlides = Array.from(slideTrack.children);
-const additionalSlides = dishes.slice(16).map(dish => {
+const galleryDishIds = [43, 9, 13, 42, 24, 44, 15, 18, 14];
+for (const id of galleryDishIds) {
+  const dish = dishes.find(item => item.id === id);
   const slide = document.createElement('figure');
   slide.className = 'hero-slide';
   slide.setAttribute('aria-hidden', 'true');
@@ -31,13 +32,9 @@ const additionalSlides = dishes.slice(16).map(dish => {
     <figcaption><span aria-hidden="true">✦</span> ${dish.name}
       <small>${dish.values[0]} ккал · Б ${dish.values[1]} · Ж ${dish.values[2]} · У ${dish.values[3]} г</small>
     </figcaption>`;
-  return slide;
-});
-const photosPerSlide = Math.ceil(additionalSlides.length / originalSlides.length);
-const slides = originalSlides.flatMap((slide, index) => [
-  slide, ...additionalSlides.slice(index * photosPerSlide, (index + 1) * photosPerSlide),
-]);
-slideTrack.append(...slides);
+  slideTrack.append(slide);
+}
+const slides = Array.from(slideTrack.children);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let slideIndex = 0;
 let slideTimer;
