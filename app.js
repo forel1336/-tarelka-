@@ -1,4 +1,4 @@
-import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js';
+import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=rank-2';
 
 const sectionLinks = document.querySelectorAll('.top nav a');
 
