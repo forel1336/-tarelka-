@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#304932">
+  <title>Тарелка — меню на день</title>
+  <link rel="icon" href="assets/apple.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="intro" aria-hidden="true">
+    <div class="intro-mark">
+      <video class="intro-motion" autoplay muted playsinline preload="auto" width="384" height="384">
+        <source src="assets/intro-apple.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+        <img src="assets/intro-apple.gif" alt="" width="384" height="384">
+      </video>
+      <p class="intro-title">Тарелка<span>.</span></p>
+    </div>
+    <p class="intro-credit">Школьный проект Андрея<br>о правильном питании у подростков.</p>
+  </div>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#" aria-label="Тарелка — главная"><img src="assets/apple-brand.svg" alt="" width="42" height="42">Тарелка<span>.</span></a>
+      <nav aria-label="Навигация"><a aria-current="location" href="#planner">Подбор меню</a><a href="#about">О проекте</a></nav>
+      <span class="school">Школьный проект</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> ПИТАНИЕ БЕЗ СЛОЖНОСТЕЙ</p>
+        <h1 id="hero-title">Меню на день<br><em>под ваши цели</em></h1>
+        <p>Задайте учебную цель по КБЖУ и укажите, какие продукты вам подходят. Сайт предложит три ближайших меню на день.</p>
+        <p class="author">Школьный проект Андрея<br>о правильном питании у подростков.</p>
+      </div>
+      <div class="hero-photo" role="region" aria-label="Подборка блюд. При фокусе смена фотографий приостанавливается." tabindex="0">
+        <div class="hero-slides">
+          <figure class="hero-slide is-active">
+            <img src="assets/catalog-dish-4.webp" alt="" fetchpriority="high">
+            <figcaption><span aria-hidden="true">✦</span> Боул с курицей и киноа</figcaption>
+          </figure>
+          <figure class="hero-slide" aria-hidden="true">
+            <img src="assets/catalog-dish-0.webp" alt="" fetchpriority="low" decoding="async">
+            <figcaption><span aria-hidden="true">✦</span> Овсянка с бананом и черникой</figcaption>
+          </figure>
+          <figure class="hero-slide" aria-hidden="true">
+            <img src="assets/catalog-dish-5.webp" alt="" fetchpriority="low" decoding="async">
+            <figcaption><span aria-hidden="true">✦</span> Лосось с рисом и брокколи</figcaption>
+          </figure>
+          <figure class="hero-slide" aria-hidden="true">
+            <img src="assets/catalog-dish-1.webp" alt="" fetchpriority="low" decoding="async">
+            <figcaption><span aria-hidden="true">✦</span> Омлет с томатами и тостом</figcaption>
+          </figure>
+          <figure class="hero-slide" aria-hidden="true">
+            <img src="assets/catalog-dish-7.webp" alt="" fetchpriority="low" decoding="async">
+            <figcaption><span aria-hidden="true">✦</span> Кускус с нутом и овощами</figcaption>
+          </figure>
+          <figure class="hero-slide" aria-hidden="true">
+            <img src="assets/catalog-dish-12.webp" alt="" fetchpriority="low" decoding="async">
+            <figcaption><span aria-hidden="true">✦</span> Индейка с картофелем и фасолью</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section id="planner" aria-labelledby="planner-title">
+      <div class="section-title"><div><p class="eyebrow">ВАШИ НАСТРОЙКИ</p><h2 id="planner-title">Подбор меню</h2></div>
+        <button class="demo" id="demo" type="button"><span>✧</span> Попробовать демо</button>
+      </div>
+      <form id="form">
+        <div class="form-grid">
+          <section class="panel goals" aria-labelledby="goal-title">
+            <h3 id="goal-title"><span class="icon">◎</span> Цель по КБЖУ</h3>
+            <p>Введите условные значения для подбора.</p>
+            <div class="metrics" id="metrics"></div>
+            <p class="note">Значения используются в учебном примере. Индивидуальные нормы зависят от возраста, развития и активности.</p>
+          </section>
+          <section class="panel prefs" aria-labelledby="pref-title">
+            <h3 id="pref-title"><span class="icon">☷</span> Пожелания</h3>
+            <fieldset><legend>Тип дня</legend><div class="segments"><label><input type="radio" name="day" value="regular" checked><span>Обычный день</span></label><label><input type="radio" name="day" value="training"><span>С тренировкой</span></label></div></fieldset>
+            <div class="field time-picker">
+              <label id="time-label" for="time-native">Время на одно блюдо</label>
+              <select id="time-native" name="time"><option value="40">До 40 минут</option><option value="30">До 30 минут</option><option value="20">До 20 минут</option><option value="10">До 10 минут</option></select>
+              <button id="time-trigger" class="time-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="time-options" aria-expanded="false" aria-labelledby="time-label time-value" hidden>
+                <span id="time-value">До 40 минут</span><span class="time-chevron" aria-hidden="true"></span>
+              </button>
+              <ul id="time-options" class="time-options" role="listbox" aria-labelledby="time-label" hidden></ul>
+            </div>
+            <div class="text-fields">
+              <label class="field">Любимые продукты<input name="favorites" placeholder="Например, курица, рис"></label>
+              <label class="field">Исключённые ингредиенты<input name="excluded" placeholder="Например, томаты"></label>
+            </div>
+            <fieldset class="allergen-group"><legend>Аллергены</legend><div id="allergens" class="tags"></div></fieldset>
+            <label class="cold"><input type="checkbox" name="cold" checked><span>Могу хранить перекус в холоде</span></label>
+          </section>
+        </div>
+        <button class="primary" type="submit">Подобрать меню <span aria-hidden="true">→</span></button>
+        <button type="submit" name="demo" formnovalidate hidden></button>
+        <a class="catalog-link" href="#catalog">Посмотреть каталог блюд</a>
+      </form>
+    </section>
+    <section id="results" aria-labelledby="result-title" tabindex="-1" hidden></section>
+    <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+      <div class="section-title"><h2 id="catalog-title">Каталог блюд</h2></div>
+      <p class="result-copy">Состав, порция и примерное КБЖУ каждого блюда.</p>
+      <label class="field catalog-search">Поиск по каталогу
+        <input id="catalog-query" type="search" placeholder="Например, курица или помидоры" autocomplete="off">
+      </label>
+      <p class="catalog-status" id="catalog-status" role="status"></p>
+      <div id="catalog-filters" class="tabs" role="group" aria-label="Приём пищи"></div>
+      <div class="dish-grid" id="catalog-dishes"></div>
+    </section>
+    <section class="about" id="about">
+      <p class="eyebrow">О ПРОЕКТЕ</p><h2>Как работает подбор</h2>
+      <p>Сайт сначала исключает неподходящие блюда. Затем выше ставит меню с любимыми продуктами и выбирает среди них варианты, ближайшие к условному КБЖУ.</p>
+      <p>КБЖУ и порции в каталоге ориентировочные. При аллергии проверяйте состав на упаковке и условия приготовления.</p>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="#"><img src="assets/apple-brand-dark.svg" alt="" width="42" height="42">Тарелка<span>.</span></a><p>Школьный проект Андрея</p></div></footer>
+</body>
+</html>
