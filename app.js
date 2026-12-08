@@ -240,7 +240,7 @@ function replacementList(options) {
     return '<p class="dish-meta" role="status">С этим исключением подходящих замен нет. Попробуйте увеличить время на готовку, сохранив исключения и аллергены.</p>';
   }
   return `<ul class="swap-options">${options.map(option =>
-    `<li><button type="button" data-dish="${option.id}">${option.name} · ${option.time} мин</button></li>`
+    `<li><button type="button" data-dish="${option.id}"><img src="${catalogPhotoSource(option)}" alt="" loading="lazy" decoding="async" width="48" height="48"><span class="swap-option-copy"><strong>${option.name}</strong><small>${option.time} мин · ${option.values[0]} ккал</small></span><span class="swap-arrow" aria-hidden="true">→</span></button></li>`
   ).join('')}</ul>`;
 }
 
@@ -254,8 +254,8 @@ function dishCard(dish, menu, changedSlot) {
       <p class="ingredients">${dish.ingredients.join(', ')}</p>
       <p class="dish-values">${dish.values[0]} ккал · Б ${dish.values[1]} г · Ж ${dish.values[2]} г · У ${dish.values[3]} г</p>
       ${dish.allergens.length ? `<p class="dish-meta">Аллергены — ${dish.allergens.join(', ')}</p>` : ''}
-      ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}
-      ${opened === dish.slot && options.length ? `<div class="swap-panel">
+      ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}" aria-controls="swap-panel-${dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}
+      ${options.length ? `<div class="swap-panel${opened === dish.slot ? ' is-open' : ''}" id="swap-panel-${dish.slot}" ${opened === dish.slot ? '' : 'inert'}><div class="swap-panel-clip"><div class="swap-panel-content">
         <label class="field">Исключить из нового блюда
           <select data-avoid-slot="${dish.slot}">
             <option value="">Любой состав по настройкам</option>
@@ -263,7 +263,7 @@ function dishCard(dish, menu, changedSlot) {
           </select>
         </label>
         <div data-replacement-list="${dish.slot}">${replacementList(options)}</div>
-      </div>` : ''}
+      </div></div></div>` : ''}
     </div>
   </article>`;
 }
@@ -325,7 +325,7 @@ function render(changedSlot) {
       const delta = values[index] - target[index];
       return `<tr><th scope="row">${label}</th><td>${number.format(target[index])} ${unit}</td><td>${number.format(values[index])} ${unit}</td><td>${signed(delta)} ${unit} (${signed(delta / target[index] * 100)} %)</td></tr>`;
     }).join('')}</tbody></table></div>
-    <div class="dish-grid">${menu.map(dish => dishCard(dish, menu, changedSlot)).join('')}</div>`;
+    <div class="dish-grid result-dishes">${menu.map(dish => dishCard(dish, menu, changedSlot)).join('')}</div>`;
   const details = [];
   if (settings.favorites.length) {
     const found = settings.favorites.filter(item => menu.some(dish => matchesIngredient(dish, item)));
@@ -365,7 +365,15 @@ results.addEventListener('click', event => {
     focus = `[data-menu="${menu}"]`;
   } else if (slot !== undefined) {
     opened = opened === Number(slot) ? null : Number(slot);
-    focus = `[data-slot="${slot}"]`;
+    for (const toggle of results.querySelectorAll('button[data-slot]')) {
+      const expanded = opened === Number(toggle.dataset.slot);
+      const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+      if (!expanded && panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+      toggle.setAttribute('aria-expanded', expanded);
+      panel.inert = !expanded;
+      panel.classList.toggle('is-open', expanded);
+    }
+    return;
   } else if (dish !== undefined) {
     const chosen = dishes[Number(dish)];
     const current = menus[active];
