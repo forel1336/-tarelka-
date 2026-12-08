@@ -85,100 +85,112 @@ updateGalleryTimer();
 
 const form = document.querySelector('#form');
 const timeSelect = form.elements.time;
-const timePicker = document.querySelector('.time-picker');
-const timeButton = document.querySelector('#time-trigger');
-const timeValue = document.querySelector('#time-value');
-const timeList = document.querySelector('#time-options');
-const timeOptions = Array.from(timeSelect.options, (option, index) => {
-  const item = document.createElement('li');
-  item.id = `time-option-${index}`;
-  item.setAttribute('role', 'option');
-  item.textContent = option.textContent;
-  timeList.append(item);
-  return item;
-});
-let activeTimeIndex = timeSelect.selectedIndex;
+function enhancePicker(timeSelect) {
+  const timePicker = timeSelect.closest('.time-picker');
+  const timeButton = timePicker.querySelector('.time-trigger');
+  const timeValue = timeButton.firstElementChild;
+  const timeList = timePicker.querySelector('.time-options');
+  const timeOptions = Array.from(timeSelect.options, (option, index) => {
+    const item = document.createElement('li');
+    item.id = `${timeList.id}-${index}`;
+    item.setAttribute('role', 'option');
+    item.textContent = option.textContent;
+    timeList.append(item);
+    return item;
+  });
+  let activeTimeIndex = timeSelect.selectedIndex;
 
-function syncTimeButton() {
-  timeValue.textContent = timeSelect.selectedOptions[0].textContent;
-  timeOptions.forEach((item, index) =>
-    item.setAttribute('aria-selected', String(index === timeSelect.selectedIndex)));
-}
-
-function focusTimeOption(index) {
-  activeTimeIndex = Math.max(0, Math.min(timeOptions.length - 1, index));
-  timeOptions.forEach((item, i) => item.classList.toggle('is-active', i === activeTimeIndex));
-  const item = timeOptions[activeTimeIndex];
-  timeButton.setAttribute('aria-activedescendant', item.id);
-  if (item.offsetTop < timeList.scrollTop || item.offsetTop + item.offsetHeight > timeList.scrollTop + timeList.clientHeight) {
-    timeList.scrollTop = Math.max(0, item.offsetTop - timeList.clientHeight + item.offsetHeight);
+  function syncTimeButton() {
+    timeValue.textContent = timeSelect.selectedOptions[0].textContent;
+    timeOptions.forEach((item, index) =>
+      item.setAttribute('aria-selected', String(index === timeSelect.selectedIndex)));
   }
-}
 
-function showTimeOptions(open) {
-  timeList.hidden = !open;
-  timeButton.setAttribute('aria-expanded', String(open));
-  if (open) focusTimeOption(timeSelect.selectedIndex);
-  else timeButton.removeAttribute('aria-activedescendant');
-}
+  function focusTimeOption(index) {
+    activeTimeIndex = Math.max(0, Math.min(timeOptions.length - 1, index));
+    timeOptions.forEach((item, i) => item.classList.toggle('is-active', i === activeTimeIndex));
+    const item = timeOptions[activeTimeIndex];
+    timeButton.setAttribute('aria-activedescendant', item.id);
+    if (item.offsetTop < timeList.scrollTop || item.offsetTop + item.offsetHeight > timeList.scrollTop + timeList.clientHeight) {
+      timeList.scrollTop = Math.max(0, item.offsetTop - timeList.clientHeight + item.offsetHeight);
+    }
+  }
 
-function selectTime(index) {
-  timeSelect.selectedIndex = index;
+  function showTimeOptions(open) {
+    timeList.hidden = !open;
+    timeButton.setAttribute('aria-expanded', String(open));
+    if (open) focusTimeOption(timeSelect.selectedIndex);
+    else timeButton.removeAttribute('aria-activedescendant');
+  }
+
+  function selectTime(index) {
+    timeSelect.selectedIndex = index;
+    syncTimeButton();
+    showTimeOptions(false);
+    timeSelect.dispatchEvent(new Event('input', { bubbles: true }));
+    timeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  timeButton.addEventListener('click', () => showTimeOptions(timeList.hidden));
+  timeButton.addEventListener('keydown', event => {
+    const open = !timeList.hidden;
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp':
+        event.preventDefault();
+        if (!open) showTimeOptions(true);
+        else focusTimeOption(activeTimeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+        break;
+      case 'Home':
+      case 'End':
+        if (!open) return;
+        event.preventDefault();
+        focusTimeOption(event.key === 'Home' ? 0 : timeOptions.length - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        if (!open) return;
+        event.preventDefault();
+        selectTime(activeTimeIndex);
+        break;
+      case 'Escape':
+        if (!open) return;
+        event.preventDefault();
+        showTimeOptions(false);
+        break;
+      case 'Tab':
+        showTimeOptions(false);
+        break;
+    }
+  });
+  timeList.addEventListener('click', event => {
+    const index = timeOptions.indexOf(event.target.closest('[role=option]'));
+    if (index >= 0) {
+      selectTime(index);
+      timeButton.focus({ preventScroll: true });
+    }
+  });
+  timePicker.addEventListener('focusout', event => {
+    if (!timePicker.contains(event.relatedTarget)) showTimeOptions(false);
+  });
+  timeList.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse') event.preventDefault();
+  });
+  timeSelect.form?.addEventListener('reset', () => {
+    showTimeOptions(false);
+    queueMicrotask(syncTimeButton);
+  });
   syncTimeButton();
-  showTimeOptions(false);
-  timeSelect.dispatchEvent(new Event('input', { bubbles: true }));
+  timeSelect.hidden = true;
+  timePicker.querySelector('label').htmlFor = timeButton.id;
+  timeButton.hidden = false;
 }
-
-timeButton.addEventListener('click', () => showTimeOptions(timeList.hidden));
-timeButton.addEventListener('keydown', event => {
-  const open = !timeList.hidden;
-  switch (event.key) {
-    case 'ArrowDown':
-    case 'ArrowUp':
-      event.preventDefault();
-      if (!open) showTimeOptions(true);
-      else focusTimeOption(activeTimeIndex + (event.key === 'ArrowDown' ? 1 : -1));
-      break;
-    case 'Home':
-    case 'End':
-      if (!open) return;
-      event.preventDefault();
-      focusTimeOption(event.key === 'Home' ? 0 : timeOptions.length - 1);
-      break;
-    case 'Enter':
-    case ' ':
-      if (!open) return;
-      event.preventDefault();
-      selectTime(activeTimeIndex);
-      break;
-    case 'Escape':
-      if (!open) return;
-      event.preventDefault();
-      showTimeOptions(false);
-      break;
-    case 'Tab':
-      showTimeOptions(false);
-      break;
-  }
-});
-timeList.addEventListener('click', event => {
-  const index = timeOptions.indexOf(event.target.closest('[role=option]'));
-  if (index >= 0) {
-    selectTime(index);
-    timeButton.focus({ preventScroll: true });
-  }
-});
+enhancePicker(timeSelect);
 document.addEventListener('pointerdown', event => {
-  if (!timePicker.contains(event.target)) showTimeOptions(false);
+  for (const trigger of document.querySelectorAll('.time-trigger[aria-expanded="true"]')) {
+    if (!trigger.closest('.time-picker').contains(event.target)) trigger.click();
+  }
 });
-form.addEventListener('reset', () => {
-  showTimeOptions(false);
-  queueMicrotask(syncTimeButton);
-});
-syncTimeButton();
-timeSelect.hidden = true;
-timePicker.querySelector('label').htmlFor = timeButton.id;
-timeButton.hidden = false;
 const results = document.querySelector('#results');
 const allergenLabels = { молоко:'Молоко', яйца:'Яйца', глютен:'Глютен', рыба:'Рыба', орехи:'Орехи', кунжут:'Кунжут', соя:'Соя' };
 const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
@@ -256,12 +268,15 @@ function dishCard(dish, menu, changedSlot) {
       ${dish.allergens.length ? `<p class="dish-meta">Аллергены — ${dish.allergens.join(', ')}</p>` : ''}
       ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}" aria-controls="swap-panel-${dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}
       ${options.length ? `<div class="swap-panel${opened === dish.slot ? ' is-open' : ''}" id="swap-panel-${dish.slot}" ${opened === dish.slot ? '' : 'inert'}><div class="swap-panel-clip"><div class="swap-panel-content">
-        <label class="field">Исключить из нового блюда
-          <select data-avoid-slot="${dish.slot}">
+        <div class="field time-picker swap-picker">
+          <label id="avoid-label-${dish.slot}" for="avoid-native-${dish.slot}">Исключить из нового блюда</label>
+          <select id="avoid-native-${dish.slot}" data-avoid-slot="${dish.slot}">
             <option value="">Любой состав по настройкам</option>
             ${dish.ingredients.map((ingredient, index) => `<option value="${index}">${ingredient}</option>`).join('')}
           </select>
-        </label>
+          <button id="avoid-trigger-${dish.slot}" class="time-trigger" type="button" role="combobox" aria-haspopup="listbox" aria-controls="avoid-options-${dish.slot}" aria-expanded="false" aria-labelledby="avoid-label-${dish.slot} avoid-value-${dish.slot}" hidden><span id="avoid-value-${dish.slot}"></span><span class="time-chevron" aria-hidden="true"></span></button>
+          <ul id="avoid-options-${dish.slot}" class="time-options" role="listbox" aria-labelledby="avoid-label-${dish.slot}" hidden></ul>
+        </div>
         <div data-replacement-list="${dish.slot}">${replacementList(options)}</div>
       </div></div></div>` : ''}
     </div>
@@ -326,6 +341,7 @@ function render(changedSlot) {
       return `<tr><th scope="row">${label}</th><td>${number.format(target[index])} ${unit}</td><td>${number.format(values[index])} ${unit}</td><td>${signed(delta)} ${unit} (${signed(delta / target[index] * 100)} %)</td></tr>`;
     }).join('')}</tbody></table></div>
     <div class="dish-grid result-dishes">${menu.map(dish => dishCard(dish, menu, changedSlot)).join('')}</div>`;
+  results.querySelectorAll("select[data-avoid-slot]").forEach(enhancePicker);
   const details = [];
   if (settings.favorites.length) {
     const found = settings.favorites.filter(item => menu.some(dish => matchesIngredient(dish, item)));
@@ -370,6 +386,8 @@ results.addEventListener('click', event => {
       const panel = document.getElementById(toggle.getAttribute('aria-controls'));
       if (!expanded && panel.contains(document.activeElement)) toggle.focus({ preventScroll: true });
       toggle.setAttribute('aria-expanded', expanded);
+      const picker = panel.querySelector('.time-trigger[aria-expanded="true"]');
+      if (!expanded && picker) picker.click();
       panel.inert = !expanded;
       panel.classList.toggle('is-open', expanded);
     }
