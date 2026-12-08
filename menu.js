@@ -196,10 +196,9 @@ function byScore(candidates, target, settings) {
   };
   return candidates.map(menu => ({
     menu,
-    score: distance(menu, target),
-    favorites: favorites.reduce((count, _, i) => count + Number(menu.some(dish => favoriteMatches(dish)[i])), 0),
+    score: distance(menu, target) - 2 * favorites.filter((_, i) => menu.some(dish => favoriteMatches(dish)[i])).length,
     training: Number(settings.day === 'training' && menu[2].training),
-  })).sort((a, b) => b.favorites - a.favorites || a.score - b.score || b.training - a.training)
+  })).sort((a, b) => a.score - b.score || b.training - a.training)
     .map(candidate => candidate.menu);
 }
 
@@ -207,7 +206,15 @@ export function rankMenus(target, settings, catalog) {
   const candidates = catalog
     ? catalog.filter(menu => menu.every(dish => isAllowed(dish, settings)))
     : combineMeals(dishesBySlot.map(group => group.filter(dish => isAllowed(dish, settings))));
-  return byScore(candidates, target, settings).slice(0, 3);
+  const ranked = byScore(candidates, target, settings);
+  const selected = ranked.slice(0, 1);
+  for (const menu of ranked.slice(1, 25)) {
+    if (selected.length === 3) break;
+    if (selected.every(other => menu.filter((dish, slot) => dish.id !== other[slot].id).length >= 2)) {
+      selected.push(menu);
+    }
+  }
+  return [...selected, ...ranked.filter(menu => !selected.includes(menu))].slice(0, 3);
 }
 
 export function replacements(menu, slot, target, settings, ingredient = '') {
