@@ -261,12 +261,14 @@ function dishCard(dish, menu, changedSlot) {
   return `<article class="dish panel${changedSlot === dish.slot ? ' dish-replaced' : ''}">
     ${dishPhoto(dish)}
     <div class="dish-body">
+      ${menu ? '<div class="dish-summary" style="display:flex;flex-direction:column">' : ''}
       <p class="eyebrow">${meals[dish.slot]}</p><h3>${dish.name}</h3>
       <p class="dish-meta">${dish.portion} г · ${dish.time} мин${dish.cold ? ' · хранить в холоде' : ''}</p>
       <p class="ingredients">${dish.ingredients.join(', ')}</p>
       <p class="dish-values">${dish.values[0]} ккал · Б ${dish.values[1]} г · Ж ${dish.values[2]} г · У ${dish.values[3]} г</p>
       ${dish.allergens.length ? `<p class="dish-meta">Аллергены — ${dish.allergens.join(', ')}</p>` : ''}
       ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}" aria-controls="swap-panel-${dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}
+      ${menu ? '</div>' : ''}
       ${options.length ? `<div class="swap-panel${opened === dish.slot ? ' is-open' : ''}" id="swap-panel-${dish.slot}" ${opened === dish.slot ? '' : 'inert'}><div class="swap-panel-clip"><div class="swap-panel-content">
         <div class="field time-picker swap-picker">
           <label id="avoid-label-${dish.slot}" for="avoid-native-${dish.slot}">Исключить из нового блюда</label>
@@ -342,6 +344,7 @@ function render(changedSlot) {
     }).join('')}</tbody></table></div>
     <div class="dish-grid result-dishes">${menu.map(dish => dishCard(dish, menu, changedSlot)).join('')}</div>`;
   results.querySelectorAll("select[data-avoid-slot]").forEach(enhancePicker);
+  alignDishSummaries();
   const details = [];
   if (settings.favorites.length) {
     const found = settings.favorites.filter(item => menu.some(dish => matchesIngredient(dish, item)));
@@ -354,6 +357,25 @@ function render(changedSlot) {
     summary.hidden = false;
   }
 }
+
+function alignDishSummaries() {
+  const summaries = Array.from(results.querySelectorAll('.dish-summary'));
+  const rows = new Map();
+  for (const summary of summaries) summary.style.minHeight = '';
+  for (const summary of summaries) {
+    const top = summary.closest('.dish').offsetTop;
+    const row = rows.get(top) ?? [];
+    row.push(summary);
+    rows.set(top, row);
+  }
+  for (const row of rows.values()) {
+    const height = Math.max(...row.map(summary => summary.offsetHeight));
+    for (const summary of row) summary.style.minHeight = `${height}px`;
+  }
+}
+
+window.addEventListener('resize', alignDishSummaries);
+document.fonts?.ready.then(alignDishSummaries);
 
 function replacementIngredient(menu, slot) {
   const index = results.querySelector(`[data-avoid-slot="${slot}"]`)?.value;
