@@ -1,9 +1,9 @@
-import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient, recipeFor, fridgeMatches } from './menu.js?v=recipes-1';
+import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=rank-2';
 
 const sectionLinks = document.querySelectorAll('.top nav a');
 
 function updateNavigation() {
-  const section = ['#about','#fridge','#catalog'].includes(location.hash) ? location.hash : '#planner';
+  const section = location.hash === '#about' ? '#about' : '#planner';
   for (const link of sectionLinks) {
     if (link.hash === section) {
       link.setAttribute('aria-current', 'location');
@@ -21,7 +21,6 @@ function catalogPhotoSource(dish) {
 }
 
 const gallery = document.querySelector('.hero-photo');
-const initialDish=dishes.find(d=>d.id===2); gallery.querySelector('figcaption small').textContent=`${initialDish.values[0]} ккал · Б ${initialDish.values[1]} · Ж ${initialDish.values[2]} · У ${initialDish.values[3]} г`;
 const slideTrack = gallery.querySelector('.hero-slides');
 const galleryDishIds = [43, 9, 13, 42, 24, 44, 15, 18, 14];
 for (const id of galleryDishIds) {
@@ -268,7 +267,6 @@ function dishCard(dish, menu, changedSlot) {
       <p class="ingredients">${dish.ingredients.join(', ')}</p>
       <p class="dish-values">${dish.values[0]} ккал · Б ${dish.values[1]} г · Ж ${dish.values[2]} г · У ${dish.values[3]} г</p>
       ${dish.allergens.length ? `<p class="dish-meta">Аллергены — ${dish.allergens.join(', ')}</p>` : ''}
-      <button class="recipe-open" type="button" data-recipe="${dish.id}">Открыть рецепт <span aria-hidden="true">↗</span></button>
       ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}" aria-controls="swap-panel-${dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}
       ${menu ? '</div>' : ''}
       ${options.length ? `<div class="swap-panel${opened === dish.slot ? ' is-open' : ''}" id="swap-panel-${dish.slot}" ${opened === dish.slot ? '' : 'inert'}><div class="swap-panel-clip"><div class="swap-panel-content">
@@ -430,37 +428,3 @@ results.addEventListener('click', event => {
   render(changedSlot);
   results.querySelector(focus)?.focus({ preventScroll: true });
 });
-
-// Smart fridge and recipe dialog. All cards use the same recipe source.
-const fridge=document.querySelector('#fridge');
-const fridgeSearch=document.querySelector('#fridge-search');
-const fridgeProducts=document.querySelector('#fridge-products');
-const fridgeResults=document.querySelector('#fridge-results');
-const fridgeStatus=document.querySelector('#fridge-status');
-const pantry=new Set();
-const productNames=[...new Set(dishes.flatMap(d=>d.ingredients))].filter(x=>x!=='вода').sort((a,b)=>a.localeCompare(b,'ru'));
-function updateFridge(){
- const query=fridgeSearch.value.toLowerCase().replaceAll('ё','е').trim();
- fridgeProducts.replaceChildren();
- for(const name of productNames.filter(x=>x.replaceAll('ё','е').includes(query))){const b=document.createElement('button');b.type='button';b.className='fridge-chip';b.textContent=name;b.dataset.product=name;b.setAttribute('aria-pressed',String(pantry.has(name)));fridgeProducts.append(b);}
- const data=new FormData(form);
- const matches=fridgeMatches([...pantry],{excluded:splitList(data.get('excluded')),allergens:data.getAll('allergens'),time:Number(data.get('time'))});
- const full=matches.filter(x=>!x.missing.length);
- fridgeStatus.textContent=pantry.size?('Выбрано продуктов: '+pantry.size+' · Можно приготовить: '+full.length+' · Близких вариантов: '+(matches.length-full.length)):'Выберите продукты, которые есть дома. Вода считается доступной.';
- fridgeResults.innerHTML=pantry.size?matches.slice(0,12).map(({dish,missing})=>'<article class="fridge-card"><img src="'+catalogPhotoSource(dish)+'" alt="" loading="lazy"><div><span class="fridge-label">'+(missing.length?'Не хватает: '+missing.join(', '):'Все продукты есть')+'</span><h3>'+dish.name+'</h3><p>'+dish.time+' мин · '+meals[dish.slot]+'</p><button class="recipe-open" type="button" data-recipe="'+dish.id+'">Открыть рецепт ↗</button></div></article>').join(''):'';
- if(pantry.size&&!matches.length)fridgeResults.textContent='Подходящих блюд нет. Добавьте продукты или проверьте настройки времени; исключения и аллергены сохраняются.';
-}
-fridgeProducts.addEventListener('click',e=>{const b=e.target.closest('[data-product]');if(!b)return;const x=b.dataset.product;pantry.has(x)?pantry.delete(x):pantry.add(x);updateFridge();[...fridgeProducts.children].find(el=>el.dataset.product===x)?.focus({preventScroll:true});});
-fridgeSearch.addEventListener('input',updateFridge);
-fridge.querySelector('[data-fridge-demo]').addEventListener('click',()=>{pantry.clear();['яблоко','груша','овсяные хлопья','банан','молоко','черника'].forEach(x=>pantry.add(x));fridgeSearch.value='';updateFridge();});
-fridge.querySelector('[data-fridge-clear]').addEventListener('click',()=>{pantry.clear();fridgeSearch.value='';updateFridge();});
-form.addEventListener('input',updateFridge);updateFridge();
-const dialog=document.querySelector('#recipe-dialog');
-const recipeContent=dialog.querySelector('#recipe-content');
-let recipeDish=null,step=0,opener=null;
-function renderRecipe(){const d=recipeDish,r=recipeFor(d),n=r.steps.length;const complete=step>n;const title=step===0?'Ингредиенты':complete?'Приятного аппетита!':'Шаг '+step+' из '+n;
-recipeContent.innerHTML='<img class="recipe-cover" src="'+catalogPhotoSource(d)+'" alt=""><p class="eyebrow">'+meals[d.slot]+' · '+d.time+' мин</p><h2 id="recipe-title">'+d.name+'</h2><p class="recipe-nutrition">На весь рецепт: '+d.values[0]+' ккал · Б '+d.values[1]+' г · Ж '+d.values[2]+' г · У '+d.values[3]+' г</p><p class="recipe-note">Пищевая ценность рассчитана по ингредиентам и приблизительна. Указана масса продуктов, а не обязательный размер порции. Вода для варки по необходимости. Проверяйте состав и аллергены на упаковке.</p><div class="recipe-progress" aria-label="Прогресс приготовления"><span style="width:'+Math.min(100,step/(n+1)*100)+'%"></span></div><div class="recipe-step" aria-live="polite"><h3>'+title+'</h3>'+(step===0?'<ul class="recipe-ingredients">'+r.ingredients.map(i=>'<li><label><input type="checkbox"><span>'+i.name+(i.state?' ('+i.state+')':'')+'</span><strong>'+i.grams+' г</strong></label></li>').join('')+'</ul>':complete?'<p>Все этапы просмотрены. Подавайте блюдо в подходящем для вас количестве.</p>':'<p>'+r.steps[step-1]+'</p>')+'</div><div class="recipe-actions"><button type="button" data-recipe-prev '+(step===0?'disabled':'')+'>Назад</button><button type="button" data-recipe-next>'+ (complete?'Закрыть':step===n?'Готово':'Далее →')+'</button></div>';
-}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-recipe]');if(!b)return;const d=dishes.find(x=>x.id===Number(b.dataset.recipe));if(!d)return;opener=b;recipeDish=d;step=0;renderRecipe();dialog.showModal();});
-dialog.addEventListener('click',e=>{if(e.target===dialog||e.target.closest('[data-recipe-close]'))dialog.close();else if(e.target.closest('[data-recipe-prev]')&&step>0){step--;renderRecipe();dialog.querySelector('[data-recipe-prev]:not(:disabled),[data-recipe-next]')?.focus();}else if(e.target.closest('[data-recipe-next]')){if(step>recipeFor(recipeDish).steps.length)dialog.close();else{step++;renderRecipe();dialog.querySelector('[data-recipe-next]').focus();}}});
-dialog.addEventListener('close',()=>opener?.focus({preventScroll:true}));
