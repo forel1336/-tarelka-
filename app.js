@@ -1,6 +1,7 @@
-import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=rank-2';
-import { recipeMarkup } from './recipes.js?v=home-1';
+import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=pantry-3';
+import { recipeMarkup } from './recipes.js?v=pantry-3';
 
+const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const sectionLinks = document.querySelectorAll('.top nav a');
 
 function updateNavigation() {
@@ -31,7 +32,7 @@ for (const id of galleryDishIds) {
   slide.setAttribute('aria-hidden', 'true');
   slide.innerHTML = `<img data-src="${catalogPhotoSource(dish)}" alt="" decoding="async">
     <figcaption><span aria-hidden="true">✦</span> ${dish.name}
-      <small>${dish.values[0]} ккал · Б ${dish.values[1]} · Ж ${dish.values[2]} · У ${dish.values[3]} г</small>
+      <small>${number.format(dish.values[0])} ккал · Б ${number.format(dish.values[1])} · Ж ${number.format(dish.values[2])} · У ${number.format(dish.values[3])} г</small>
     </figcaption>`;
   slideTrack.append(slide);
 }
@@ -194,7 +195,6 @@ document.addEventListener('pointerdown', event => {
 });
 const results = document.querySelector('#results');
 const allergenLabels = { молоко:'Молоко', яйца:'Яйца', глютен:'Глютен', рыба:'Рыба', орехи:'Орехи', кунжут:'Кунжут', соя:'Соя' };
-const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 let target;
 let settings;
 let menus;
@@ -253,7 +253,7 @@ function replacementList(options) {
     return '<p class="dish-meta" role="status">С этим исключением подходящих замен нет. Попробуйте увеличить время на готовку, сохранив исключения и аллергены.</p>';
   }
   return `<ul class="swap-options">${options.map(option =>
-    `<li><button type="button" data-dish="${option.id}"><img src="${catalogPhotoSource(option)}" alt="" loading="lazy" decoding="async" width="48" height="48"><span class="swap-option-copy"><strong>${option.name}</strong><small>${option.time} мин · ${option.values[0]} ккал</small></span><span class="swap-arrow" aria-hidden="true">→</span></button></li>`
+    `<li><button type="button" data-dish="${option.id}"><img src="${catalogPhotoSource(option)}" alt="" loading="lazy" decoding="async" width="48" height="48"><span class="swap-option-copy"><strong>${option.name}</strong><small>${option.time} мин · ${number.format(option.values[0])} ккал</small></span><span class="swap-arrow" aria-hidden="true">→</span></button></li>`
   ).join('')}</ul>`;
 }
 
@@ -266,7 +266,7 @@ function dishCard(dish, menu, changedSlot) {
       <p class="eyebrow">${meals[dish.slot]}</p><h3>${dish.name}</h3>
       <p class="dish-meta">${dish.portion} г · ${dish.time} мин${dish.cold ? ' · хранить в холоде' : ''}</p>
       <p class="ingredients">${dish.ingredients.join(', ')}</p>
-      <p class="dish-values">${dish.values[0]} ккал · Б ${dish.values[1]} г · Ж ${dish.values[2]} г · У ${dish.values[3]} г</p>
+      <p class="dish-values">${number.format(dish.values[0])} ккал · Б ${number.format(dish.values[1])} г · Ж ${number.format(dish.values[2])} г · У ${number.format(dish.values[3])} г</p>
       ${recipeMarkup(dish)}
       ${dish.allergens.length ? `<p class="dish-meta">Аллергены — ${dish.allergens.join(', ')}</p>` : ''}
       ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}" aria-controls="swap-panel-${dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}

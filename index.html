@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#304932">
   <title>Тарелка — меню на день</title>
   <link rel="icon" href="assets/apple.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=home-1">
-  <script type="module" src="app.js?v=home-1"></script>
-  <script type="module" src="home-menu.js?v=home-2"></script>
+  <link rel="stylesheet" href="style.css?v=pantry-3">
+  <script type="module" src="app.js?v=pantry-3"></script>
+  <script type="module" src="home-menu.js?v=pantry-3"></script>
 </head>
 <body>
   <div class="intro" aria-hidden="true">
@@ -33,7 +33,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span></span> ПИТАНИЕ БЕЗ СЛОЖНОСТЕЙ</p>
         <h1 id="hero-title">Меню на день<br><em>под ваши цели</em></h1>
-        <p>Задайте учебную цель по КБЖУ и укажите, какие продукты вам подходят. Сайт предложит три ближайших меню на день.</p>
+        <p>Задайте КБЖУ и укажите, какие продукты вам подходят. Сайт подберёт до трёх меню на день.</p>
         <p class="author">Школьный проект Андрея<br>о правильном питании у подростков.</p>
       </div>
       <div class="hero-photo" role="region" aria-label="Подборка блюд. При фокусе смена фотографий приостанавливается." tabindex="0">
@@ -55,7 +55,6 @@
             <h3 id="goal-title"><span class="icon">◎</span> Цель по КБЖУ</h3>
             <p>Введите условные значения для подбора.</p>
             <div class="metrics" id="metrics"></div>
-            <p class="note">Значения используются в учебном примере. Индивидуальные нормы зависят от возраста, развития и активности.</p>
           </section>
           <section class="panel prefs" aria-labelledby="pref-title">
             <h3 id="pref-title"><span class="icon">☷</span> Пожелания</h3>
@@ -83,22 +82,22 @@
     </section>
     <section id="results" aria-labelledby="result-title" tabindex="-1" hidden></section>
     <section id="home-menu" class="catalog" aria-labelledby="home-title">
-      <div class="section-title"><h2 id="home-title">Что есть дома</h2><button class="demo" id="pantry-demo" type="button">Пример продуктов</button></div>
-      <p class="result-copy">Отметьте продукты, которые есть дома, включая масло. Воду отмечать не нужно. Если ни одно блюдо пока нельзя приготовить, появятся ближайшие варианты со списком покупок.</p>
+      <div class="section-title"><h2 id="home-title">Что есть дома</h2><button class="demo" id="pantry-example" type="button">Попробовать подбор</button></div>
+      <p class="result-copy">Отметьте продукты. Сайт соберёт блюда из них и покажет состав каждой порции.</p>
       <p class="note">Настройки времени, аллергенов, исключений и хранения из раздела «Подбор меню» действуют и здесь.</p>
       <label class="field catalog-search">Найти продукт<input id="pantry-query" type="search" placeholder="Например, курица" autocomplete="off"></label>
       <fieldset><legend>Есть дома</legend><div id="pantry-list" class="pantry-list"></div></fieldset>
-      <div class="home-controls"><label><input id="pantry-missing" type="checkbox"> Показать все блюда с недостающими продуктами</label><button class="swap" id="pantry-clear" type="button">Очистить выбор</button></div>
+      <div class="home-controls"><label><input id="pantry-missing" type="checkbox"> Показать блюда с одним продуктом к покупке</label><button class="swap" id="pantry-clear" type="button">Очистить выбор</button></div>
       <p id="pantry-status" role="status"></p>
       <p id="pantry-removed" role="status"></p>
       <div class="home-controls"><button class="demo" id="pantry-fill" type="button">Заполнить свободные приёмы пищи</button></div>
       <section id="home-day" aria-label="Выбранное меню" class="panel" tabindex="-1"></section>
       <button id="home-print" class="demo" type="button">Распечатать меню</button>
-      <div id="pantry-results" class="home-results"></div>
+      <div id="pantry-results"></div>
     </section>
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="section-title"><h2 id="catalog-title">Каталог блюд</h2></div>
-      <p class="result-copy">Состав, порция и примерное КБЖУ каждого блюда.</p>
+      <p class="result-copy">Рецепты с граммовками и КБЖУ на порцию.</p>
       <label class="field catalog-search">Поиск по каталогу
         <input id="catalog-query" type="search" placeholder="Например, курица или помидоры" autocomplete="off">
       </label>
@@ -108,8 +107,7 @@
     </section>
     <section class="about" id="about">
       <p class="eyebrow">О ПРОЕКТЕ</p><h2>Как работает подбор</h2>
-      <p>Сайт сначала исключает неподходящие блюда. Затем сравнивает варианты по условному КБЖУ, учитывает любимые продукты и старается предложить меню с разными блюдами.</p>
-      <p>КБЖУ и порции в каталоге ориентировочные. При аллергии проверяйте состав на упаковке и условия приготовления.</p>
+      <p>Сайт применяет фильтры, сравнивает меню по КБЖУ и учитывает любимые продукты. КБЖУ порции складывается из КБЖУ её ингредиентов.</p>
     </section>
   </main>
   <footer><div class="wrap"><a class="brand" href="#"><img src="assets/apple-brand-dark.svg" alt="" width="42" height="42">Тарелка<span>.</span></a><p>Школьный проект Андрея</p></div></footer>
