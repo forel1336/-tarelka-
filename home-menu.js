@@ -1,11 +1,30 @@
-import { dishes, meals, metrics, isAllowed, splitList } from './menu.js?v=pantry-3';
-import { recipeMarkup } from './recipes.js?v=pantry-3';
-import { products, recipeNutrition } from './products.js?v=1';
-import { buildPantryRecipes, productSearchText } from './pantry-recipes.js?v=1';
+import { dishes, meals, metrics, isAllowed, splitList } from './menu.js?v=pantry-4';
+import { recipeMarkup } from './recipes.js?v=pantry-4';
+import { products, recipeNutrition } from './products.js?v=2';
+import { buildPantryRecipes, productSearchText } from './pantry-recipes.js?v=2';
 
 const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const portionScales = [.5, 1, 1.5, 2];
 const recipeLimit = 5;
+const pantryKey = 'tarelka.pantry';
+
+function restorePantry() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(pantryKey));
+    if (Array.isArray(saved)) return saved.filter(name => Object.hasOwn(products, name) && name !== 'вода');
+  } catch {
+    // The fridge also works in browsers that block local storage.
+  }
+  return [];
+}
+
+function savePantry(pantry) {
+  try {
+    localStorage.setItem(pantryKey, JSON.stringify([...pantry]));
+  } catch {
+    // Keep the current selection in memory if storage is unavailable.
+  }
+}
 
 function missingIngredients(dish, pantry) {
   return dish.ingredients.filter(name => name !== 'вода' && !pantry.has(name));
@@ -59,12 +78,13 @@ const nutritionText = values => values.map((value, index) =>
 
 if (typeof document !== 'undefined') {
   const section = document.querySelector('#home-menu');
-  const pantry = new Set();
+  const pantry = new Set(restorePantry());
   const selected = meals.map(() => null);
   const scales = meals.map(() => 1);
   const visibleLimits = new Map();
   const ingredients = Object.keys(products).filter(name => name !== 'вода').sort((a, b) => a.localeCompare(b, 'ru'));
   const list = section.querySelector('#pantry-list');
+  const pantrySelected = section.querySelector('#pantry-selected');
   const results = section.querySelector('#pantry-results');
   const summary = section.querySelector('#home-day');
   const query = section.querySelector('#pantry-query');
@@ -89,6 +109,12 @@ if (typeof document !== 'undefined') {
     const filtered = ingredients.filter(name => productSearchText(name).includes(search));
     list.innerHTML = filtered.length ? filtered.map(name => `<label><input type="checkbox" value="${name}" ${pantry.has(name) ? 'checked' : ''}> ${name}</label>`).join('')
       : '<p>Продукт не найден.</p>';
+  }
+
+  function showSelectedProducts() {
+    pantrySelected.hidden = !pantry.size;
+    pantrySelected.innerHTML = ingredients.filter(name => pantry.has(name)).map(name =>
+      `<button type="button" data-product="${name}" aria-label="Убрать продукт: ${name}">${name}<span aria-hidden="true">×</span></button>`).join('');
   }
 
   function portionPicker(dish, slot) {
@@ -178,8 +204,22 @@ if (typeof document !== 'undefined') {
     const checkbox = event.target.closest('input');
     if (!checkbox) return;
     if (checkbox.checked) pantry.add(checkbox.value); else pantry.delete(checkbox.value);
+    savePantry(pantry);
+    showSelectedProducts();
     visibleLimits.clear();
     refresh();
+  });
+  pantrySelected.addEventListener('click', event => {
+    const button = event.target.closest('[data-product]');
+    if (!button) return;
+    const next = (button.nextElementSibling ?? button.previousElementSibling)?.dataset.product;
+    pantry.delete(button.dataset.product);
+    savePantry(pantry);
+    showIngredients();
+    showSelectedProducts();
+    visibleLimits.clear();
+    refresh();
+    ([...pantrySelected.children].find(chip => chip.dataset.product === next) ?? query).focus({ preventScroll: true });
   });
   query.addEventListener('input', showIngredients);
   showMissing.addEventListener('change', refresh);
@@ -248,15 +288,20 @@ if (typeof document !== 'undefined') {
   section.querySelector('#pantry-example').addEventListener('click', () => {
     reset();
     for (const name of ['говядина', 'гречка', 'брокколи', 'яблоко']) pantry.add(name);
+    savePantry(pantry);
     showIngredients();
+    showSelectedProducts();
     refresh();
   });
   section.querySelector('#pantry-clear').addEventListener('click', () => {
     reset();
+    savePantry(pantry);
     showIngredients();
+    showSelectedProducts();
     refresh();
   });
   section.querySelector('#home-print').addEventListener('click', () => window.print());
   showIngredients();
+  showSelectedProducts();
   refresh();
 }

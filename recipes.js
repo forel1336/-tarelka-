@@ -1,4 +1,4 @@
-import { products } from './products.js?v=1';
+import { products } from './products.js?v=2';
 
 export const cookingSteps = [
   ['Сварите овсяные хлопья на молоке по инструкции на упаковке.', 'Добавьте нарезанный банан и вымытую чернику.'],

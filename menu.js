@@ -1,4 +1,4 @@
-import { recipeNutrition } from './products.js?v=1';
+import { recipeNutrition } from './products.js?v=2';
 
 export const meals = ['Завтрак', 'Обед', 'Перекус', 'Ужин'];
 export const metrics = [['Калории','ккал'], ['Белки','г'], ['Жиры','г'], ['Углеводы','г']];

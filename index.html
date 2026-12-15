@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#304932">
   <title>Тарелка — меню на день</title>
   <link rel="icon" href="assets/apple.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=pantry-3">
-  <script type="module" src="app.js?v=pantry-3"></script>
-  <script type="module" src="home-menu.js?v=pantry-3"></script>
+  <link rel="stylesheet" href="style.css?v=pantry-4">
+  <script type="module" src="app.js?v=pantry-4"></script>
+  <script type="module" src="home-menu.js?v=pantry-4"></script>
 </head>
 <body>
   <div class="intro" aria-hidden="true">
@@ -87,6 +87,7 @@
       <p class="note">Настройки времени, аллергенов, исключений и хранения из раздела «Подбор меню» действуют и здесь.</p>
       <label class="field catalog-search">Найти продукт<input id="pantry-query" type="search" placeholder="Например, курица" autocomplete="off"></label>
       <fieldset><legend>Есть дома</legend><div id="pantry-list" class="pantry-list"></div></fieldset>
+      <div id="pantry-selected" class="pantry-selected" role="group" aria-label="Отмеченные продукты" hidden></div>
       <div class="home-controls"><label><input id="pantry-missing" type="checkbox"> Показать блюда с одним продуктом к покупке</label><button class="swap" id="pantry-clear" type="button">Очистить выбор</button></div>
       <p id="pantry-status" role="status"></p>
       <p id="pantry-removed" role="status"></p>

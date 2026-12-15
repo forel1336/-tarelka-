@@ -1,5 +1,5 @@
-import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=pantry-3';
-import { recipeMarkup } from './recipes.js?v=pantry-3';
+import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=pantry-4';
+import { recipeMarkup } from './recipes.js?v=pantry-4';
 
 const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const sectionLinks = document.querySelectorAll('.top nav a');
