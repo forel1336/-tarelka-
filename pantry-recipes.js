@@ -99,7 +99,8 @@ export function buildPantryRecipes(pantry) {
     }
     for (const base of get('base')) {
       const steps = [prep, baseStep(base)];
-      add(3, 'Горячее с гарниром', [[protein, 150], [base, 160]], steps, Math.max(time, 25));
+      const slot = base === 'картофель' || base === 'батат' ? 1 : 3;
+      add(slot, 'Горячее с гарниром', [[protein, 150], [base, 160]], steps, Math.max(time, 25));
       for (const veg of vegetables) {
         add(1, 'Боул', [[protein, 150], [base, 160], [veg, 120]],
           [...steps, vegetableStep(veg), 'Соедините всё в тарелке.'], Math.max(time, 25));
@@ -123,13 +124,27 @@ export function buildPantryRecipes(pantry) {
     }
   }
 
-  for (const fruit of get('fruit')) {
+  const fruitOptions = get('fruit');
+  for (const [index, fruit] of fruitOptions.entries()) {
     const prep = prepFruit(fruit);
     add(2, 'Свежие фрукты', [[fruit, 150]], [prep], 5);
+    for (const otherFruit of fruitOptions.slice(index + 1)) {
+      add(2, 'Фруктовый салат', [[fruit, 100], [otherFruit, 100]],
+        [prep, prepFruit(otherFruit), 'Нарежьте фрукты и смешайте в миске.'], 10);
+    }
     for (const topping of get('topping')) {
       add(2, 'Фруктовый перекус', [[fruit, 150], [topping, 20]],
         [prep, `Добавьте: ${topping}.`], 5);
     }
+  }
+
+  for (const veg of salad.filter(name => ['огурец', 'сладкий перец'].includes(name))) {
+    add(2, 'Овощные палочки', [[veg, 140]],
+      [vegetableStep(veg), 'Нарежьте овощ длинными полосками.'], 5);
+  }
+  for (const topping of get('topping').filter(name =>
+    ['миндаль', 'грецкие орехи', 'тыквенные семечки', 'семечки подсолнечника'].includes(name))) {
+    add(2, 'Орехи и семечки', [[topping, 25]], ['Отмерьте порцию очищенных орехов или семечек.'], 5);
   }
 
   for (const fruit of get('fruit').filter(name => ['яблоко', 'груша', 'персик'].includes(name))) {

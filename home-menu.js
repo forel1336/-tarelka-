@@ -1,12 +1,24 @@
-import { dishes, metrics, isAllowed, splitList } from './menu.js?v=pantry-4';
+import { dishes, meals, metrics, isAllowed, splitList } from './menu.js?v=pantry-4';
 import { recipeMarkup } from './recipes.js?v=pantry-4';
 import { products, recipeNutrition } from './products.js?v=2';
-import { buildPantryRecipes, productSearchText } from './pantry-recipes.js?v=2';
+import { buildPantryRecipes, productSearchText } from './pantry-recipes.js?v=3';
 
 const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const portionScales = [.5, 1, 1.5, 2];
 const pantryKey = 'tarelka.pantry';
 const seasonings = new Set(['вода', 'оливковое масло', 'подсолнечное масло', 'лимон', 'корица', 'мёд']);
+const slotOrder = [1, 2, 0, 3];
+
+function mixMealTypes(groups) {
+  const dishes = [];
+  const longestGroup = Math.max(...groups.map(group => group.length));
+  for (let index = 0; index < longestGroup; index++) {
+    for (const slot of slotOrder) {
+      if (groups[slot][index]) dishes.push(groups[slot][index]);
+    }
+  }
+  return dishes;
+}
 
 function restorePantry() {
   try {
@@ -39,16 +51,16 @@ export function pantryOptions(pantry, rules = {}) {
 
   const seen = new Set();
   const families = new Set();
-  const first = [];
-  const other = [];
+  const first = meals.map(() => []);
+  const other = meals.map(() => []);
   for (const { dish, key, family } of ready) {
     if (seen.has(key)) continue;
     seen.add(key);
     // Show distinct ingredient combinations before seasoning variations.
-    (families.has(family) ? other : first).push(dish);
+    (families.has(family) ? other : first)[dish.slot].push(dish);
     families.add(family);
   }
-  return [...first, ...other];
+  return [...mixMealTypes(first), ...mixMealTypes(other)];
 }
 
 function portionMarkup(dish, scale = 1, recipeOpen = false) {
@@ -109,6 +121,7 @@ if (typeof document !== 'undefined') {
     results.innerHTML = visible.map((dish, index) => {
       const id = encodeURIComponent(dish.id);
       return `<article class="panel home-dish" data-index="${index}" data-recipe="${id}">
+        <p class="home-dish-type">${meals[dish.slot]}</p>
         <h3>${dish.name}</h3>
         <div class="home-dish-portion">${portionMarkup(dish, scales.get(dish.id), open.has(id))}</div>
       </article>`;

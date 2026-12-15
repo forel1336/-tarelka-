@@ -184,10 +184,11 @@ footer p{font-size:12px;color:var(--muted);margin:0}
 .pantry-selected button span{font-size:17px;line-height:1}
 .home-controls{display:flex;align-items:end;gap:20px;flex-wrap:wrap;margin:15px 0}
 #pantry-count{margin:0}
-#pantry-count .segments{grid-template-columns:repeat(4,minmax(42px,1fr))}
+#pantry-count .segments{grid-template-columns:repeat(6,minmax(36px,1fr))}
 .home-dish{min-width:0;align-self:start;position:relative;animation:pantry-enter .18s ease-out backwards}
 .home-dish:has(.portion-picker[open]){z-index:2}
 .home-dish h3{margin:0 0 12px}
+.home-dish-type{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:600}
 .home-dish-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted)}
 .home-dish .dish-values{font-size:14px;font-weight:600;color:var(--green);margin:10px 0}
 .portion-picker{position:relative;justify-self:start}

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#304932">
   <title>Тарелка — меню на день</title>
   <link rel="icon" href="assets/apple.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=pantry-5">
+  <link rel="stylesheet" href="style.css?v=pantry-6">
   <script type="module" src="app.js?v=pantry-4"></script>
-  <script type="module" src="home-menu.js?v=pantry-5"></script>
+  <script type="module" src="home-menu.js?v=pantry-6"></script>
 </head>
 <body>
   <div class="intro" aria-hidden="true">
@@ -91,10 +91,12 @@
       <div class="home-controls">
         <fieldset id="pantry-count"><legend>Сколько блюд показать</legend>
           <div class="segments">
+            <label><input type="radio" name="pantry-count" value="1"><span>1</span></label>
+            <label><input type="radio" name="pantry-count" value="2"><span>2</span></label>
             <label><input type="radio" name="pantry-count" value="3"><span>3</span></label>
+            <label><input type="radio" name="pantry-count" value="4"><span>4</span></label>
+            <label><input type="radio" name="pantry-count" value="5"><span>5</span></label>
             <label><input type="radio" name="pantry-count" value="6" checked><span>6</span></label>
-            <label><input type="radio" name="pantry-count" value="12"><span>12</span></label>
-            <label><input type="radio" name="pantry-count" value="24"><span>24</span></label>
           </div>
         </fieldset>
         <button class="swap" id="pantry-clear" type="button">Очистить выбор</button>
