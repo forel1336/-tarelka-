@@ -170,3 +170,21 @@ footer p{font-size:12px;color:var(--muted);margin:0}
 .swap-picker .time-options{position:static;margin-top:5px}
 .swap-picker .time-options [role=option]{font-size:12px;min-height:34px}
 .time-chevron{flex-shrink:0}
+.recipe{margin:8px 0 14px;font-size:13px;color:var(--ink)}
+.recipe summary{cursor:pointer;font-weight:600;color:var(--green)}
+.recipe p{font-size:12px;margin:8px 0}
+.recipe ol{padding-left:20px}
+.recipe li{margin:6px 0}
+.pantry-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-height:230px;overflow:auto;padding:12px 4px;margin-bottom:12px}
+.pantry-list label{display:flex;align-items:center;gap:6px;font-size:13px}
+.pantry-list input{accent-color:var(--green)}
+.home-controls{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:15px 0}
+.home-meal{display:grid;grid-template-columns:80px minmax(0,1fr) auto auto;gap:15px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.home-meal select{padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.home-total{font-weight:600;margin:18px 0 8px}
+.home-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+#home-print{margin-top:12px}
+@media(max-width:850px){.top-inner{grid-template-columns:1fr auto}.school{display:none}.pantry-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.top-inner{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 0}nav a{min-height:36px}nav{gap:12px;flex-wrap:wrap}.pantry-list{grid-template-columns:repeat(2,minmax(0,1fr))}.home-meal{grid-template-columns:1fr 1fr}.home-meal>span{grid-column:2}.home-results{grid-template-columns:1fr}.home-controls{gap:10px}}
+@media print{body{background:white}.top,.hero,#planner,#results,.catalog:not(#home-menu),.about,footer,.intro,#pantry-results,#pantry-list,#pantry-query,#pantry-status,.home-controls,#home-print,#pantry-demo,#home-menu>.result-copy,#home-menu>.note,#home-menu>.catalog-search,#home-menu>fieldset{display:none!important}.wrap{width:100%}#home-menu{border:0;padding:0}.home-meal button{display:none}.home-meal{break-inside:avoid}}
+

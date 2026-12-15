@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#304932">
   <title>Тарелка — меню на день</title>
   <link rel="icon" href="assets/apple.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=picker-4">
-  <script type="module" src="app.js?v=aligned-cards"></script>
+  <link rel="stylesheet" href="style.css?v=home-1">
+  <script type="module" src="app.js?v=home-1"></script>
+  <script type="module" src="home-menu.js?v=home-1"></script>
 </head>
 <body>
   <div class="intro" aria-hidden="true">
@@ -23,7 +24,7 @@
   <header class="top">
     <div class="wrap top-inner">
       <a class="brand" href="#" aria-label="Тарелка — главная"><img src="assets/apple-brand.svg" alt="" width="42" height="42">Тарелка<span>.</span></a>
-      <nav aria-label="Навигация"><a aria-current="location" href="#planner">Подбор меню</a><a href="#about">О проекте</a></nav>
+      <nav aria-label="Навигация"><a aria-current="location" href="#planner">Подбор меню</a><a href="#home-menu">Что есть дома</a><a href="#about">О проекте</a></nav>
       <span class="school">Школьный проект</span>
     </div>
   </header>
@@ -81,6 +82,18 @@
       </form>
     </section>
     <section id="results" aria-labelledby="result-title" tabindex="-1" hidden></section>
+    <section id="home-menu" class="catalog" aria-labelledby="home-title">
+      <div class="section-title"><h2 id="home-title">Что есть дома</h2><button class="demo" id="pantry-demo" type="button">Пример продуктов</button></div>
+      <p class="result-copy">Отметьте продукты из холодильника и кухонного шкафа. Выберите блюда для своего дня и сравните КБЖУ порций. Масла и другие ингредиенты тоже нужно отметить; питьевая вода считается доступной.</p>
+      <p class="note">Настройки времени, аллергенов, исключений и хранения из раздела «Подбор меню» действуют и здесь.</p>
+      <label class="field catalog-search">Найти продукт<input id="pantry-query" type="search" placeholder="Например, курица" autocomplete="off"></label>
+      <fieldset><legend>Есть дома</legend><div id="pantry-list" class="pantry-list"></div></fieldset>
+      <div class="home-controls"><label><input id="pantry-missing" type="checkbox"> Показать, что нужно докупить</label><button class="swap" id="pantry-clear" type="button">Очистить выбор</button></div>
+      <p id="pantry-status" role="status"></p>
+      <section id="home-day" aria-label="Выбранное меню" class="panel"></section>
+      <button id="home-print" class="demo" type="button">Распечатать меню</button>
+      <div id="pantry-results" class="home-results"></div>
+    </section>
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="section-title"><h2 id="catalog-title">Каталог блюд</h2></div>
       <p class="result-copy">Состав, порция и примерное КБЖУ каждого блюда.</p>
@@ -100,3 +113,4 @@
   <footer><div class="wrap"><a class="brand" href="#"><img src="assets/apple-brand-dark.svg" alt="" width="42" height="42">Тарелка<span>.</span></a><p>Школьный проект Андрея</p></div></footer>
 </body>
 </html>
+

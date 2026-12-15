@@ -1,9 +1,10 @@
 import { demoTargets, metrics, meals, dishes, splitList, totals, distance, rankMenus, replacements, searchDishes, matchesIngredient } from './menu.js?v=rank-2';
+import { recipeMarkup } from './recipes.js?v=home-1';
 
 const sectionLinks = document.querySelectorAll('.top nav a');
 
 function updateNavigation() {
-  const section = location.hash === '#about' ? '#about' : '#planner';
+  const section = ['#about', '#home-menu'].includes(location.hash) ? location.hash : '#planner';
   for (const link of sectionLinks) {
     if (link.hash === section) {
       link.setAttribute('aria-current', 'location');
@@ -266,6 +267,7 @@ function dishCard(dish, menu, changedSlot) {
       <p class="dish-meta">${dish.portion} г · ${dish.time} мин${dish.cold ? ' · хранить в холоде' : ''}</p>
       <p class="ingredients">${dish.ingredients.join(', ')}</p>
       <p class="dish-values">${dish.values[0]} ккал · Б ${dish.values[1]} г · Ж ${dish.values[2]} г · У ${dish.values[3]} г</p>
+      ${recipeMarkup(dish)}
       ${dish.allergens.length ? `<p class="dish-meta">Аллергены — ${dish.allergens.join(', ')}</p>` : ''}
       ${menu ? (options.length ? `<button class="swap" type="button" data-slot="${dish.slot}" aria-expanded="${opened === dish.slot}" aria-controls="swap-panel-${dish.slot}">Заменить блюдо</button>` : '<p class="dish-meta">Подходящих замен нет</p>') : ''}
       ${menu ? '</div>' : ''}
@@ -428,3 +430,4 @@ results.addEventListener('click', event => {
   render(changedSlot);
   results.querySelector(focus)?.focus({ preventScroll: true });
 });
+
