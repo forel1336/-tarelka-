@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#304932">
   <title>Тарелка — меню на день</title>
   <link rel="icon" href="assets/apple.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=pantry-4">
+  <link rel="stylesheet" href="style.css?v=pantry-5">
   <script type="module" src="app.js?v=pantry-4"></script>
-  <script type="module" src="home-menu.js?v=pantry-4"></script>
+  <script type="module" src="home-menu.js?v=pantry-5"></script>
 </head>
 <body>
   <div class="intro" aria-hidden="true">
@@ -40,7 +40,7 @@
         <div class="hero-slides">
           <figure class="hero-slide is-active">
             <img src="assets/catalog-dish-2.webp" alt="" fetchpriority="high">
-            <figcaption><span aria-hidden="true">✦</span> Творог с клубникой и мёдом<small>420 ккал · Б 30 · Ж 11 · У 50 г</small></figcaption>
+            <figcaption><span aria-hidden="true">✦</span> Творог с клубникой и мёдом</figcaption>
           </figure>
         </div>
       </div>
@@ -82,19 +82,25 @@
     </section>
     <section id="results" aria-labelledby="result-title" tabindex="-1" hidden></section>
     <section id="home-menu" class="catalog" aria-labelledby="home-title">
-      <div class="section-title"><h2 id="home-title">Что есть дома</h2><button class="demo" id="pantry-example" type="button">Попробовать подбор</button></div>
-      <p class="result-copy">Отметьте продукты. Сайт соберёт блюда из них и покажет состав каждой порции.</p>
-      <p class="note">Настройки времени, аллергенов, исключений и хранения из раздела «Подбор меню» действуют и здесь.</p>
+      <div class="section-title"><h2 id="home-title">Умный холодильник</h2><button class="demo" id="pantry-example" type="button">Попробовать подбор</button></div>
+      <p class="result-copy">Отметьте продукты и выберите, сколько рецептов показать. Воду отмечать не нужно.</p>
+      <p class="note">Учитываются аллергены и исключённые продукты из настроек подбора.</p>
       <label class="field catalog-search">Найти продукт<input id="pantry-query" type="search" placeholder="Например, курица" autocomplete="off"></label>
       <fieldset><legend>Есть дома</legend><div id="pantry-list" class="pantry-list"></div></fieldset>
       <div id="pantry-selected" class="pantry-selected" role="group" aria-label="Отмеченные продукты" hidden></div>
-      <div class="home-controls"><label><input id="pantry-missing" type="checkbox"> Показать блюда с одним продуктом к покупке</label><button class="swap" id="pantry-clear" type="button">Очистить выбор</button></div>
+      <div class="home-controls">
+        <fieldset id="pantry-count"><legend>Сколько блюд показать</legend>
+          <div class="segments">
+            <label><input type="radio" name="pantry-count" value="3"><span>3</span></label>
+            <label><input type="radio" name="pantry-count" value="6" checked><span>6</span></label>
+            <label><input type="radio" name="pantry-count" value="12"><span>12</span></label>
+            <label><input type="radio" name="pantry-count" value="24"><span>24</span></label>
+          </div>
+        </fieldset>
+        <button class="swap" id="pantry-clear" type="button">Очистить выбор</button>
+      </div>
       <p id="pantry-status" role="status"></p>
-      <p id="pantry-removed" role="status"></p>
-      <div class="home-controls"><button class="demo" id="pantry-fill" type="button">Заполнить свободные приёмы пищи</button></div>
-      <section id="home-day" aria-label="Выбранное меню" class="panel" tabindex="-1"></section>
-      <button id="home-print" class="demo" type="button">Распечатать меню</button>
-      <div id="pantry-results"></div>
+      <div id="pantry-results" class="home-results"></div>
     </section>
     <section class="catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="section-title"><h2 id="catalog-title">Каталог блюд</h2></div>

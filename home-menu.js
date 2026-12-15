@@ -1,19 +1,19 @@
-import { dishes, meals, metrics, isAllowed, splitList } from './menu.js?v=pantry-4';
+import { dishes, metrics, isAllowed, splitList } from './menu.js?v=pantry-4';
 import { recipeMarkup } from './recipes.js?v=pantry-4';
 import { products, recipeNutrition } from './products.js?v=2';
 import { buildPantryRecipes, productSearchText } from './pantry-recipes.js?v=2';
 
 const number = new Intl.NumberFormat('ru', { maximumFractionDigits: 1 });
 const portionScales = [.5, 1, 1.5, 2];
-const recipeLimit = 5;
 const pantryKey = 'tarelka.pantry';
+const seasonings = new Set(['вода', 'оливковое масло', 'подсолнечное масло', 'лимон', 'корица', 'мёд']);
 
 function restorePantry() {
   try {
     const saved = JSON.parse(localStorage.getItem(pantryKey));
     if (Array.isArray(saved)) return saved.filter(name => Object.hasOwn(products, name) && name !== 'вода');
   } catch {
-    // The fridge also works in browsers that block local storage.
+    // The fridge also works when local storage is unavailable.
   }
   return [];
 }
@@ -22,87 +22,68 @@ function savePantry(pantry) {
   try {
     localStorage.setItem(pantryKey, JSON.stringify([...pantry]));
   } catch {
-    // Keep the current selection in memory if storage is unavailable.
+    // Keep the selection in memory when local storage is unavailable.
   }
 }
 
-function missingIngredients(dish, pantry) {
-  return dish.ingredients.filter(name => name !== 'вода' && !pantry.has(name));
-}
+export function pantryOptions(pantry, rules = {}) {
+  if (!pantry.size) return [];
+  const ready = [...dishes, ...buildPantryRecipes(pantry)]
+    .filter(dish => dish.ingredients.every(name => name === 'вода' || pantry.has(name)) && isAllowed(dish, rules))
+    .map(dish => {
+      const ingredients = dish.ingredients.filter(name => name !== 'вода').sort();
+      const main = ingredients.filter(name => !seasonings.has(name));
+      return { dish, key: ingredients.join('|'), family: main.join('|') || ingredients.join('|'), count: main.length };
+    })
+    .sort((a, b) => b.count - a.count || a.dish.time - b.dish.time);
 
-function signature(dish) {
-  return dish.ingredients.filter(name => name !== 'вода').sort().join('|');
-}
-
-export function pantryOptions(pantry, rules, shopping) {
-  const ready = meals.map(() => []);
-  const suggestions = meals.map(() => []);
   const seen = new Set();
-  for (const dish of [...dishes, ...buildPantryRecipes(pantry)]) {
-    if (!isAllowed(dish, rules)) continue;
-    const missing = missingIngredients(dish, pantry);
-    if (missing.length) {
-      if (shopping && missing.length === 1 && dish.ingredients.length > 1) suggestions[dish.slot].push(dish);
-      continue;
-    }
-    const key = `${dish.slot}:${signature(dish)}`;
+  const families = new Set();
+  const first = [];
+  const other = [];
+  for (const { dish, key, family } of ready) {
     if (seen.has(key)) continue;
     seen.add(key);
-    ready[dish.slot].push(dish);
+    // Show distinct ingredient combinations before seasoning variations.
+    (families.has(family) ? other : first).push(dish);
+    families.add(family);
   }
-  for (const group of ready) {
-    group.sort((a, b) => b.ingredients.length - a.ingredients.length || a.time - b.time);
-  }
-  for (const group of suggestions) {
-    group.sort((a, b) => b.ingredients.length - a.ingredients.length || a.time - b.time);
-  }
-  return { ready, suggestions };
+  return [...first, ...other];
 }
 
-export function fillReadyMeals(selected, ready) {
-  const used = new Set(selected.filter(Boolean).map(signature));
-  // Lunch and dinner get the broadest main dishes before breakfast and snacks.
-  for (const slot of [1, 3, 0, 2]) {
-    if (selected[slot]) continue;
-    const next = ready[slot].find(dish => !used.has(signature(dish)));
-    if (next) {
-      selected[slot] = next;
-      used.add(signature(next));
-    }
-  }
+function portionMarkup(dish, scale = 1, recipeOpen = false) {
+  const amounts = dish.amounts.map(([name, grams]) => [name, grams * scale]);
+  const { values, portion } = recipeNutrition(amounts);
+  const nutrition = values.map((value, index) =>
+    `${['', 'Б ', 'Ж ', 'У '][index]}${number.format(value)} ${metrics[index][1]}`).join(' · ');
+  return `<div class="home-dish-meta">
+    <span>${dish.time} мин</span>
+    <details class="portion-picker">
+      <summary aria-label="Порция, ${dish.name}: ${number.format(portion)} г">${number.format(portion)} г</summary>
+      <div class="portion-options" role="group" aria-label="Размер порции">
+        ${portionScales.map(value => `<button type="button" data-scale="${value}" aria-pressed="${value === scale}">
+          <span>${number.format(value)} ×</span><strong>${number.format(dish.portion * value)} г</strong></button>`).join('')}
+      </div>
+    </details>
+  </div>
+  <p class="dish-values">${nutrition}</p>
+  ${dish.allergens.length ? `<p class="dish-meta">Аллергены: ${dish.allergens.join(', ')}</p>` : ''}
+  ${recipeMarkup(dish, scale, recipeOpen)}`;
 }
-
-const scaledAmounts = (dish, scale) => dish.amounts.map(([name, grams]) => [name, grams * scale]);
-const nutritionText = values => values.map((value, index) =>
-  `${['', 'Б ', 'Ж ', 'У '][index]}${number.format(value)} ${metrics[index][1]}`).join(' · ');
 
 if (typeof document !== 'undefined') {
   const section = document.querySelector('#home-menu');
   const pantry = new Set(restorePantry());
-  const selected = meals.map(() => null);
-  const scales = meals.map(() => 1);
-  const visibleLimits = new Map();
+  const scales = new Map();
   const ingredients = Object.keys(products).filter(name => name !== 'вода').sort((a, b) => a.localeCompare(b, 'ru'));
   const list = section.querySelector('#pantry-list');
   const pantrySelected = section.querySelector('#pantry-selected');
   const results = section.querySelector('#pantry-results');
-  const summary = section.querySelector('#home-day');
   const query = section.querySelector('#pantry-query');
-  const showMissing = section.querySelector('#pantry-missing');
-  const fillMenu = section.querySelector('#pantry-fill');
-  const removedNotice = section.querySelector('#pantry-removed');
-  const form = document.querySelector('#form');
+  const count = section.querySelector('#pantry-count');
   const status = section.querySelector('#pantry-status');
-  let visibleRecipes = [];
-  let readyBySlot = meals.map(() => []);
-
-  function rules() {
-    const data = new FormData(form);
-    return {
-      time: Number(data.get('time')), cold: data.has('cold'),
-      excluded: splitList(data.get('excluded')), allergens: data.getAll('allergens'),
-    };
-  }
+  const planner = document.querySelector('#form');
+  let matches = [];
 
   function showIngredients() {
     const search = query.value.toLowerCase().replaceAll('ё', 'е').trim();
@@ -117,159 +98,79 @@ if (typeof document !== 'undefined') {
       `<button type="button" data-product="${name}" aria-label="Убрать продукт: ${name}">${name}<span aria-hidden="true">×</span></button>`).join('');
   }
 
-  function portionPicker(dish, slot) {
-    const scale = scales[slot];
-    return `<details class="portion-picker"><summary aria-label="Порция: ${meals[slot]}">${number.format(dish.portion * scale)} г</summary>
-      <div class="portion-options" role="group" aria-label="Размер порции: ${meals[slot]}">
-        ${portionScales.map(value => `<button type="button" data-scale="${value}" data-meal="${slot}" aria-pressed="${value === scale}">
-          <span>${number.format(value)} ×</span><strong>${number.format(dish.portion * value)} г</strong></button>`).join('')}
-      </div></details>`;
-  }
-
-  function showDay() {
-    const count = selected.filter(Boolean).length;
-    const ingredientsForDay = selected.flatMap((dish, slot) => dish ? scaledAmounts(dish, scales[slot]) : []);
-    const total = recipeNutrition(ingredientsForDay);
-    const shopping = new Map();
-    for (const [name, grams] of ingredientsForDay) {
-      if (name !== 'вода' && !pantry.has(name)) shopping.set(name, (shopping.get(name) ?? 0) + grams);
-    }
-    const openRecipes = new Set([...summary.querySelectorAll('.home-meal .recipe[open]')]
-      .map(item => item.closest('.home-meal').dataset.recipe));
-    summary.innerHTML = `<h3>Моё меню на день</h3><p role="status">Приёмы пищи: ${count} из 4</p>
-      ${meals.map((name, slot) => {
-        const dish = selected[slot];
-        if (!dish) return `<div class="home-meal"><strong>${name}</strong><span>${readyBySlot[slot].length ? 'Выберите блюдо' : 'Нет блюда из отмеченных продуктов'}</span></div>`;
-        const recipeId = encodeURIComponent(dish.id);
-        const nutrition = recipeNutrition(scaledAmounts(dish, scales[slot]));
-        return `<div class="home-meal" data-recipe="${recipeId}"><strong>${name}</strong><span>${dish.name}</span>
-          ${portionPicker(dish, slot)}<button class="swap" type="button" data-remove="${slot}">Убрать</button>
-          <div class="home-meal-recipe"><p>${nutritionText(nutrition.values)}</p>${recipeMarkup(dish, scales[slot], openRecipes.has(recipeId))}</div></div>`;
-      }).join('')}
-      ${count ? `<p class="home-total">Итого за день · ${nutritionText(total.values)}</p>` : ''}
-      ${shopping.size ? `<p class="home-total">Для выбранных блюд нужно докупить</p><ul>${[...shopping].map(([name, grams]) =>
-        `<li>${name} — ${number.format(grams)} г${products[name].state ? ` (${products[name].state})` : ''}</li>`).join('')}</ul>` : ''}`;
-  }
-
-  function card(dish, withShopping) {
-    const index = visibleRecipes.push(dish) - 1;
-    const isSelected = selected[dish.slot]?.id === dish.id;
-    const missing = withShopping ? missingIngredients(dish, pantry) : [];
-    return `<article class="panel home-dish"><h4>${dish.name}</h4>
-      <p class="dish-meta">${dish.portion} г · ${dish.time} мин · ${nutritionText(dish.values)}</p>
-      ${missing.length ? `<p>Докупить: ${missing.join(', ')}</p>` : ''}
-      <button class="swap" type="button" data-add="${index}" aria-pressed="${isSelected}">${isSelected ? 'Выбрано' : selected[dish.slot] ? 'Заменить блюдо' : 'Добавить в меню'}</button>
-      ${recipeMarkup(dish)}</article>`;
-  }
-
-  function showResults({ ready, suggestions }) {
-    visibleRecipes = [];
-    results.innerHTML = meals.map((name, slot) => {
-      const options = ready[slot];
-      const alternatives = suggestions[slot];
-      const limit = visibleLimits.get(slot) ?? recipeLimit;
-      if (!options.length && !alternatives.length) return '';
-      return `<section class="home-result-group" data-group="${slot}"><h3>${name}</h3>
-        <div class="home-results">${options.slice(0, limit).map(dish => card(dish, false)).join('')}</div>
-        ${options.length > limit ? `<button class="swap" type="button" data-more="${slot}">Ещё блюда (${options.length - limit})</button>` : ''}
-        ${alternatives.length ? `<details class="pantry-shopping"><summary>Докупить один продукт · ${alternatives.length}</summary>
-          <div class="home-results">${alternatives.map(dish => card(dish, true)).join('')}</div></details>` : ''}</section>`;
+  function showResults() {
+    const limit = Number(count.querySelector(':checked').value);
+    const visible = matches.slice(0, limit);
+    const open = new Set([...results.querySelectorAll('.home-dish .recipe[open]')]
+      .map(recipe => recipe.closest('.home-dish').dataset.recipe));
+    status.textContent = !pantry.size ? 'Отметьте продукты, которые есть дома.'
+      : !matches.length ? 'С отмеченными продуктами подходящих рецептов нет. Попробуйте добавить продукты.'
+        : `Можно приготовить: ${number.format(matches.length)}. Показано: ${visible.length}.`;
+    results.innerHTML = visible.map((dish, index) => {
+      const id = encodeURIComponent(dish.id);
+      return `<article class="panel home-dish" data-index="${index}" data-recipe="${id}">
+        <h3>${dish.name}</h3>
+        <div class="home-dish-portion">${portionMarkup(dish, scales.get(dish.id), open.has(id))}</div>
+      </article>`;
     }).join('');
   }
 
   function refresh() {
-    const activeRules = rules();
-    const options = pantryOptions(pantry, activeRules, showMissing.checked);
-    readyBySlot = options.ready;
-    const removed = [];
-    for (const [slot, dish] of selected.entries()) {
-      if (dish && !isAllowed(dish, activeRules)) {
-        removed.push(dish.name);
-        selected[slot] = null;
-        scales[slot] = 1;
-      }
+    const data = new FormData(planner);
+    matches = pantryOptions(pantry, {
+      excluded: splitList(data.get('excluded')),
+      allergens: data.getAll('allergens'),
+    });
+    const readyIds = new Set(matches.map(dish => dish.id));
+    for (const id of scales.keys()) {
+      if (!readyIds.has(id)) scales.delete(id);
     }
-    removedNotice.textContent = removed.length ? `Убрано по настройкам подбора: ${removed.join(', ')}.` : '';
-    const readyCount = options.ready.flat().length;
-    status.textContent = !pantry.size ? 'Отметьте продукты, которые есть дома.'
-      : `Отмечено продуктов: ${pantry.size}. Можно приготовить сейчас: ${readyCount}.${!readyCount ? ' Добавьте продукты или проверьте настройки подбора.' : ''}`;
-    const available = [...selected];
-    fillReadyMeals(available, options.ready);
-    fillMenu.disabled = available.every((dish, slot) => dish === selected[slot]);
-    showResults(options);
-    showDay();
+    showResults();
+  }
+
+  function productsChanged() {
+    savePantry(pantry);
+    showSelectedProducts();
+    refresh();
   }
 
   list.addEventListener('change', event => {
     const checkbox = event.target.closest('input');
     if (!checkbox) return;
     if (checkbox.checked) pantry.add(checkbox.value); else pantry.delete(checkbox.value);
-    savePantry(pantry);
-    showSelectedProducts();
-    visibleLimits.clear();
-    refresh();
+    productsChanged();
   });
   pantrySelected.addEventListener('click', event => {
     const button = event.target.closest('[data-product]');
     if (!button) return;
     const next = (button.nextElementSibling ?? button.previousElementSibling)?.dataset.product;
     pantry.delete(button.dataset.product);
-    savePantry(pantry);
     showIngredients();
-    showSelectedProducts();
-    visibleLimits.clear();
-    refresh();
+    productsChanged();
     ([...pantrySelected.children].find(chip => chip.dataset.product === next) ?? query).focus({ preventScroll: true });
   });
   query.addEventListener('input', showIngredients);
-  showMissing.addEventListener('change', refresh);
-  form.addEventListener('input', refresh);
-  fillMenu.addEventListener('click', () => {
-    fillReadyMeals(selected, readyBySlot);
-    refresh();
-    summary.focus({ preventScroll: true });
+  count.addEventListener('change', showResults);
+  planner.addEventListener('input', event => {
+    if (event.target.matches('[name="allergens"], [name="excluded"]')) refresh();
   });
   results.addEventListener('click', event => {
-    const button = event.target.closest('button');
+    const button = event.target.closest('[data-scale]');
     if (!button) return;
-    if (button.dataset.more !== undefined) {
-      const slot = Number(button.dataset.more);
-      const limit = visibleLimits.get(slot) ?? recipeLimit;
-      visibleLimits.set(slot, limit + recipeLimit);
-      showResults(pantryOptions(pantry, rules(), showMissing.checked));
-      results.querySelectorAll(`[data-group="${slot}"] > .home-results button[data-add]`)[limit]?.focus();
-    } else if (button.dataset.add !== undefined) {
-      const dish = visibleRecipes[Number(button.dataset.add)];
-      if (selected[dish.slot]?.id === dish.id) return;
-      selected[dish.slot] = dish;
-      scales[dish.slot] = 1;
-      refresh();
-      summary.focus({ preventScroll: true });
-    }
-  });
-  summary.addEventListener('click', event => {
-    const portion = event.target.closest('[data-scale]');
-    if (portion) {
-      const slot = Number(portion.dataset.meal);
-      scales[slot] = Number(portion.dataset.scale);
-      showDay();
-      summary.querySelector(`[data-scale][data-meal="${slot}"]`)?.closest('details').querySelector('summary').focus();
-    }
-    const remove = event.target.closest('[data-remove]');
-    if (remove) {
-      const slot = Number(remove.dataset.remove);
-      selected[slot] = null;
-      scales[slot] = 1;
-      refresh();
-      summary.focus({ preventScroll: true });
-    }
+    const card = button.closest('.home-dish');
+    const dish = matches[Number(card.dataset.index)];
+    const scale = Number(button.dataset.scale);
+    scales.set(dish.id, scale);
+    const content = card.querySelector('.home-dish-portion');
+    content.innerHTML = portionMarkup(dish, scale, content.querySelector('.recipe').open);
+    content.querySelector('.portion-picker summary').focus({ preventScroll: true });
   });
   document.addEventListener('click', event => {
-    for (const picker of summary.querySelectorAll('.portion-picker[open]')) {
+    for (const picker of results.querySelectorAll('.portion-picker[open]')) {
       if (!picker.contains(event.target)) picker.open = false;
     }
   });
-  summary.addEventListener('keydown', event => {
+  results.addEventListener('keydown', event => {
     const picker = event.target.closest('.portion-picker[open]');
     if (event.key === 'Escape' && picker) {
       picker.open = false;
@@ -277,30 +178,17 @@ if (typeof document !== 'undefined') {
     }
   });
 
-  function reset() {
+  function replaceProducts(names) {
     pantry.clear();
-    selected.fill(null);
-    scales.fill(1);
-    visibleLimits.clear();
+    for (const name of names) pantry.add(name);
+    scales.clear();
     query.value = '';
-    showMissing.checked = false;
+    showIngredients();
+    productsChanged();
   }
-  section.querySelector('#pantry-example').addEventListener('click', () => {
-    reset();
-    for (const name of ['говядина', 'гречка', 'брокколи', 'яблоко']) pantry.add(name);
-    savePantry(pantry);
-    showIngredients();
-    showSelectedProducts();
-    refresh();
-  });
-  section.querySelector('#pantry-clear').addEventListener('click', () => {
-    reset();
-    savePantry(pantry);
-    showIngredients();
-    showSelectedProducts();
-    refresh();
-  });
-  section.querySelector('#home-print').addEventListener('click', () => window.print());
+  section.querySelector('#pantry-example').addEventListener('click', () =>
+    replaceProducts(['курица', 'рис', 'огурец', 'томаты', 'яйца', 'яблоко', 'грецкие орехи']));
+  section.querySelector('#pantry-clear').addEventListener('click', () => replaceProducts([]));
   showIngredients();
   showSelectedProducts();
   refresh();

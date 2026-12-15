@@ -182,10 +182,14 @@ footer p{font-size:12px;color:var(--muted);margin:0}
 .pantry-selected button{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:4px 10px;border:1px solid #d6decf;border-radius:20px;background:var(--soft);color:var(--green);font-size:13px;transition:background .16s ease,border-color .16s ease}
 .pantry-selected button:hover{background:#e2eadb;border-color:#a9bda4}
 .pantry-selected button span{font-size:17px;line-height:1}
-.home-controls{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin:15px 0}
-.home-meal{display:grid;grid-template-columns:80px minmax(0,1fr) auto auto;gap:15px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.home-meal-recipe{grid-column:2/-1;min-width:0}
-.home-meal-recipe p{margin:0 0 6px}
+.home-controls{display:flex;align-items:end;gap:20px;flex-wrap:wrap;margin:15px 0}
+#pantry-count{margin:0}
+#pantry-count .segments{grid-template-columns:repeat(4,minmax(42px,1fr))}
+.home-dish{min-width:0;align-self:start;position:relative;animation:pantry-enter .18s ease-out backwards}
+.home-dish:has(.portion-picker[open]){z-index:2}
+.home-dish h3{margin:0 0 12px}
+.home-dish-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;color:var(--muted)}
+.home-dish .dish-values{font-size:14px;font-weight:600;color:var(--green);margin:10px 0}
 .portion-picker{position:relative;justify-self:start}
 .portion-picker summary{min-width:104px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid #d6decf;border-radius:10px;background:#f4f6ed;color:var(--green);font-weight:600;cursor:pointer;list-style:none}
 .portion-picker summary::-webkit-details-marker{display:none}
@@ -195,20 +199,10 @@ footer p{font-size:12px;color:var(--muted);margin:0}
 .portion-options button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:38px;padding:6px 9px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;white-space:nowrap}
 .portion-options button:hover,.portion-options button[aria-pressed=true]{background:var(--soft);color:var(--green)}
 .portion-options button:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
-.home-result-group{margin-top:24px}
-.home-result-group>.swap,.pantry-shopping{margin-top:10px}
-.home-dish h4{margin:0 0 8px}
-.home-result-group{animation:pantry-enter .18s ease-out both}
 .portion-picker[open] .portion-options{transform-origin:top right;animation:pantry-enter .14s ease-out both}
 @keyframes pantry-enter{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
-.pantry-shopping>summary{cursor:pointer;color:var(--green)}
-#pantry-fill:disabled{opacity:.55;cursor:default}
-.home-total{font-weight:600;margin:18px 0 8px}
 .home-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:10px}
-#home-print{margin-top:12px}
 @media(max-width:850px){.top-inner{grid-template-columns:1fr auto}.school{display:none}.pantry-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){.top-inner{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 0}nav a{min-height:36px}nav{gap:12px;flex-wrap:wrap}.pantry-list{grid-template-columns:repeat(2,minmax(0,1fr))}.home-meal{grid-template-columns:1fr 1fr}.home-meal>span{grid-column:2}.home-results{grid-template-columns:1fr}.home-controls{gap:10px}}
-@media print{body{background:white}.top,.hero,#planner,#results,.catalog:not(#home-menu),.about,footer,.intro,#pantry-results,#pantry-list,#pantry-query,#pantry-status,.home-controls,#home-print,#pantry-demo,#home-menu>.result-copy,#home-menu>.note,#home-menu>.catalog-search,#home-menu>fieldset{display:none!important}.wrap{width:100%}#home-menu{border:0;padding:0}.home-meal button{display:none}.home-meal{break-inside:avoid}}
-@media(max-width:650px){.home-meal-recipe{grid-column:1/-1}.portion-options{inset-inline:0 auto}}
-@media print{#pantry-example,#pantry-removed,#pantry-selected,.portion-options{display:none!important}}
+@media(max-width:650px){.top-inner{display:flex;flex-wrap:wrap;justify-content:space-between;padding:10px 0}nav a{min-height:36px}nav{gap:12px;flex-wrap:wrap}.pantry-list{grid-template-columns:repeat(2,minmax(0,1fr))}.home-results{grid-template-columns:1fr}.home-controls{gap:10px}}
+@media print{.home-dish{break-inside:avoid}.portion-options{display:none!important}}
 
